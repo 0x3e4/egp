@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sample CreateItem (SendAndSaveCopy) request that mimics what Dynamics CE 9.x
+  Server-Side Sync posts when sending an outbound mail. Test via
+  scripts\test-createitem.ps1 (or PowerShell Invoke-WebRequest with SOAPAction
+  http://schemas.microsoft.com/exchange/services/2006/messages/CreateItem).
+-->
+<soap:Envelope
+  xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+  xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types"
+  xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages">
+  <soap:Header>
+    <t:RequestServerVersion Version="Exchange2013"/>
+    <t:ExchangeImpersonation>
+      <t:ConnectingSID>
+        <t:PrimarySmtpAddress>alice@contoso.com</t:PrimarySmtpAddress>
+      </t:ConnectingSID>
+    </t:ExchangeImpersonation>
+  </soap:Header>
+  <soap:Body>
+    <m:CreateItem MessageDisposition="SendAndSaveCopy">
+      <m:SavedItemFolderId>
+        <t:DistinguishedFolderId Id="sentitems"/>
+      </m:SavedItemFolderId>
+      <m:Items>
+        <t:Message>
+          <t:Subject>Test from EwsGraphProxy [CRM:0000123]</t:Subject>
+          <t:Body BodyType="HTML">&lt;p&gt;Hello from the proxy.&lt;/p&gt;</t:Body>
+          <t:ToRecipients>
+            <t:Mailbox>
+              <t:EmailAddress>alice@contoso.com</t:EmailAddress>
+            </t:Mailbox>
+          </t:ToRecipients>
+        </t:Message>
+      </m:Items>
+    </m:CreateItem>
+  </soap:Body>
+</soap:Envelope>

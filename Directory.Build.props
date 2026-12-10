@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Authors>EwsGraphProxy</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Product>EWS-to-Graph Proxy for Dynamics CE On-Prem</Product>
+    <Copyright>Copyright (c) 2026 EwsGraphProxy contributors</Copyright>
+    <NoWarn>CS1591;CS8618</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>EwsGraphProxy.Soap</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SoapCore" Version="1.2.0" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EwsGraphProxy.Core\EwsGraphProxy.Core.csproj" />
+    <ProjectReference Include="..\EwsGraphProxy.Graph\EwsGraphProxy.Graph.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.ServiceModel.Http" Version="8.1.2" />
+    <PackageReference Include="System.ServiceModel.NetTcp" Version="8.1.2" />
+    <PackageReference Include="System.ServiceModel.Primitives" Version="8.1.2" />
+  </ItemGroup>
+</Project>

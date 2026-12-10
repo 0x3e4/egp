@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sample GetAttachment - returns the Base64-encoded content of a single
+  attachment. Run test-getitem.ps1 first on a message that has attachments
+  (HasAttachments="true" in the FindItem result) and copy the AttachmentId
+  from its <t:FileAttachment><t:AttachmentId Id="..."/> element below.
+  The Id format is "{messageId}~{attachmentId}".
+-->
+<soap:Envelope
+  xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+  xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types"
+  xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages">
+  <soap:Header>
+    <t:RequestServerVersion Version="Exchange2013"/>
+    <t:ExchangeImpersonation>
+      <t:ConnectingSID>
+        <t:PrimarySmtpAddress>alice@contoso.com</t:PrimarySmtpAddress>
+      </t:ConnectingSID>
+    </t:ExchangeImpersonation>
+  </soap:Header>
+  <soap:Body>
+    <m:GetAttachment>
+      <m:AttachmentShape>
+        <t:IncludeMimeContent>false</t:IncludeMimeContent>
+      </m:AttachmentShape>
+      <m:AttachmentIds>
+        <t:AttachmentId Id="PASTE-MESSAGE-ID~PASTE-ATTACHMENT-ID-HERE"/>
+      </m:AttachmentIds>
+    </m:GetAttachment>
+  </soap:Body>
+</soap:Envelope>

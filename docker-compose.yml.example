@@ -1,0 +1,40 @@
+# Test and prod instance from ONE checkout. Copy to docker-compose.yml (gitignored).
+#
+# ALWAYS specify the service name, otherwise the command hits both instances:
+#   sudo docker compose up -d --build egp-test
+#   sudo docker compose logs --tail 100 egp-prod
+#   sudo docker compose stop egp-test          (not "down" - that stops both)
+#
+# Per instance: its own .env file (.env.test / .env.production, gitignored, template .env.example),
+# its own data/logs/certs under ./test or ./prod, its own host port and its own image tag
+# (so a test build never overwrites the prod image). See README "Docker".
+x-common: &common
+  build: .
+  restart: unless-stopped
+  environment:
+    Tls__PfxPath: /certs/tls.pfx
+    Proxy__Graph__ClientCertificatePath: /certs/graph-auth.pfx
+  # The health check comes from the Dockerfile (HEALTHCHECK against /health).
+
+services:
+  egp-test:
+    <<: *common
+    image: ewsgraphproxy:test
+    ports:
+      - "18443:8443"
+    env_file: [.env.test]
+    volumes:
+      - ./test/data:/app/data
+      - ./test/logs:/app/logs
+      - ./test/certs:/certs:ro
+
+  egp-prod:
+    <<: *common
+    image: ewsgraphproxy:prod
+    ports:
+      - "19443:8443"
+    env_file: [.env.production]
+    volumes:
+      - ./prod/data:/app/data
+      - ./prod/logs:/app/logs
+      - ./prod/certs:/certs:ro

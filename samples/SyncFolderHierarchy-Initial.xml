@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sample SyncFolderHierarchy without a SyncState - what Dynamics SSS sends on
+  the first sync (and after a state reset). The proxy returns all current
+  folders as <t:Create> plus a freshly minted <m:SyncState> token. Copy that
+  token into a follow-up request to get incremental changes.
+-->
+<soap:Envelope
+  xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+  xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types"
+  xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages">
+  <soap:Header>
+    <t:RequestServerVersion Version="Exchange2013"/>
+    <t:ExchangeImpersonation>
+      <t:ConnectingSID>
+        <t:PrimarySmtpAddress>alice@contoso.com</t:PrimarySmtpAddress>
+      </t:ConnectingSID>
+    </t:ExchangeImpersonation>
+  </soap:Header>
+  <soap:Body>
+    <m:SyncFolderHierarchy>
+      <m:FolderShape>
+        <t:BaseShape>Default</t:BaseShape>
+      </m:FolderShape>
+      <m:SyncFolderId>
+        <t:DistinguishedFolderId Id="msgfolderroot"/>
+      </m:SyncFolderId>
+    </m:SyncFolderHierarchy>
+  </soap:Body>
+</soap:Envelope>

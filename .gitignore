@@ -1,0 +1,30 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+logs/
+*.log
+appsettings.Local.json
+TestResults/
+.idea/
+*.csproj.user
+secrets.json
+# SQLite database (sync state) and its WAL/shared-memory sidecar files
+*.db
+*.db-shm
+*.db-wal
+
+# Docker local runtime files (see docker-compose.yml.example): real secrets/certs, never commit
+.env
+# per-environment variants (.env.test, .env.production, ...) hold secrets too
+.env.*
+!.env.example
+# per-environment runtime dirs for a multi-service compose file
+/test/
+/prod/
+docker-compose.yml
+*.pfx
+/data/
+/certs/
