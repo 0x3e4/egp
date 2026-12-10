@@ -1,5 +1,15 @@
 # EwsGraphProxy: EWS-to-Graph SOAP proxy for Dynamics CE 9.x on-premises
 
+[![Sponsor](https://img.shields.io/badge/sponsor-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/0x3e4)
+![Status](https://img.shields.io/badge/status-active-success)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![Microsoft Graph](https://img.shields.io/badge/Microsoft_Graph-v5-0078D4)
+![SoapCore](https://img.shields.io/badge/SoapCore-1.2-5C2D91)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Hecate](https://img.shields.io/endpoint?url=https%3A%2F%2Fhecate.pw%2Fapi%2Fv1%2Fscans%2Ftargets%2Fhttps%253A%252F%252Fgithub.com%252F0x3e4%252Fegp%2Fshield?label=Hecate)](https://hecate.pw/scans/targets/https%3A%2F%2Fgithub.com%2F0x3e4%2Fegp)
+
 EwsGraphProxy (EGP) exposes an EWS SOAP endpoint and translates incoming EWS requests into Microsoft Graph app-only calls against Exchange Online. Dynamics 365 CE 9.1 on-premises can use it unchanged as the target of an email server profile.
 
 Other applications that only speak EWS can use it too, as long as they stick to the operations EGP implements (see [Using EGP with other EWS clients](#using-egp-with-other-ews-clients)).
@@ -20,8 +30,6 @@ All EWS operations that Dynamics server-side synchronization uses are wired end 
 | `CreateAttachment` | `POST /messages/{id}/attachments`; from 3 MB via `createUploadSession` (up to 150 MB) |
 | `SendItem` | `POST /messages/{id}/send` |
 | `SyncFolderHierarchy` | `GET /mailFolders`, diffed against the last snapshot (stored via EF Core/SQLite or in memory) |
-
-What is still missing before production use with real CRM mailboxes is listed under [Production hardening](#production-hardening-checklist-before-go-live).
 
 ### Fixes for Dynamics compatibility
 
@@ -634,7 +642,7 @@ Kestrel does not start without a TLS cert. If neither `Tls__PfxPath` nor `Tls__T
 
 Create and chown `./data` and `./logs` before the first start. If Docker creates the bind-mount directories itself, they belong to `root`, and the container process (UID 5678) fails with `SQLite Error 14: unable to open database file`. The `mkdir`/`chown` lines in the build & run step above take care of this.
 
-The container does not restrict mailbox access or segment the network. Those steps happen in the tenant and the network (see [Production hardening](#production-hardening-checklist-before-go-live)).
+The container does not restrict mailbox access or segment the network. Those steps happen in the tenant and the network.
 
 ## Deliberate simplifications
 
@@ -655,23 +663,6 @@ The following points are not production-grade on purpose. Address them as your e
 7. `FindFolder` for `tasks`, `contacts` and `calendar` returns `ErrorFolderNotFound`. Graph does not have these folders under `mailFolders`; they live under `/users/{u}/contacts`, `/users/{u}/events` and `/users/{u}/todo/lists`. Dynamics server-side sync tolerates this if "Appointments, Contacts, and Tasks" is set to "None" on the mailbox. To sync these, you would need separate operation mappers.
 
 8. `GetUserConfiguration` returns an empty success. Dynamics queries named Exchange user configuration blobs (e.g. `CategoryList`). Graph has no equivalent, so we return an empty `UserConfiguration`, which Dynamics reads as "nothing stored yet" and carries on.
-
-## Production hardening (checklist before go-live)
-
-Already in place: certificate-based auth against Graph, so production needs no client secret; the `Prefer: IdType="ImmutableId"` header on every Graph request (`PreferImmutableIdHandler`); persisted sync state (`EfCoreFolderSyncStateStore` with SQLite by default, or another EF provider); per-mailbox throttling (`MailboxThrottlingHandler`, configured via `Proxy:RateLimit`); per-field control over subject, sender and recipients in the logs (`Proxy:LogPrivacy`; mail content is never logged); a health check with a Graph probe (`/health/graph` and the `EGP health ...` log line; set `Proxy:Health:ProbeMailbox`); and a Dockerfile (see [Docker](#docker)).
-
-Still to do before go-live:
-
-- [ ] Restrict access to the CRM mailbox group with RBAC for Applications: run [scripts/setup-mailbox-scope.ps1](scripts/setup-mailbox-scope.ps1) and remove the Entra `Mail.*` permissions (see step 4)
-- [ ] Put a TLS cert signed by your enterprise CA on the proxy and make sure the CRM server trusts the CA
-- [ ] Set inbound auth to `Bearer` with `AllowedAppIds`
-- [ ] For multi-instance setups, share the MSAL token cache, e.g. in Redis via `MsalDistributedTokenCacheAdapter`
-- [ ] Add OpenTelemetry next to Serilog for distributed tracing across the Graph hops
-- [ ] Behind a reverse proxy, enable the ForwardedHeaders middleware in `Program.cs` so `X-Forwarded-Host`/`-Proto` produce correct soap:address rewrites
-- [ ] Segment the network: set `Proxy:IncomingAuth:AllowedIpRanges` to the CRM async servers, and let the firewall allow only the CRM subnet and no inbound internet traffic
-- [ ] Route outbound traffic to `graph.microsoft.com` and `login.microsoftonline.com` through a forward proxy with an audit log
-- [ ] Set up a CI pipeline for the build (e.g. GitHub Actions)
-- [ ] Check that `Proxy:TestMode:Enabled` is `false` (see [Test mode](#test-mode-mail-redirect-for-testing))
 
 ## Further documentation
 
